@@ -3,232 +3,369 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
-  <title>Mobile Novel Reader & AI Translator</title>
+  <title>Novel Reader</title>
   <style>
     :root {
-      --bg: #f7f4ee;
-      --surface: #ffffff;
-      --ink: #1c1917;
-      --muted: #78716c;
-      --border: #e7e5e4;
-      --brand: #2b4c7e;
-      --brand-hover: #1e365b;
-      --font-reader: -apple-system, BlinkMacSystemFont, "Sarabun", "Noto Sans Thai", sans-serif;
+      --bg: #F9F6F0;
+      --surface: #FFFFFF;
+      --surface-subtle: #F4EFEB;
+      --ink: #2D264B;
+      --muted: #8E8299;
+      --border: #EADBCE;
+      --brand: #6D5D9B;
+      --brand-hover: #5A4B85;
+      --brand-light: #EFEBF7;
+      --accent: #E27D60;
+      --font-main: -apple-system, BlinkMacSystemFont, "Segoe UI", "Sarabun", "Noto Sans Thai", sans-serif;
     }
 
     body[data-theme="dark"] {
-      --bg: #121214;
-      --surface: #1e1e22;
-      --ink: #e4e4e7;
-      --muted: #a1a1aa;
-      --border: #27272a;
-      --brand: #4f79c2;
-      --brand-hover: #3b62a6;
+      --bg: #1A1625;
+      --surface: #241E34;
+      --surface-subtle: #2F2842;
+      --ink: #EAE6F2;
+      --muted: #A39AB5;
+      --border: #3D3554;
+      --brand: #9D8EC9;
+      --brand-hover: #B2A4DA;
+      --brand-light: #2D2444;
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
-      font-family: var(--font-reader);
+      font-family: var(--font-main);
       background: var(--bg);
       color: var(--ink);
       line-height: 1.8;
-      padding-bottom: 60px;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
     }
 
+    /* Top Bar */
     .top-bar {
       position: sticky;
       top: 0;
       background: var(--surface);
       border-bottom: 1px solid var(--border);
-      padding: 10px 16px;
+      padding: 12px 20px;
       display: flex;
       justify-content: space-between;
       align-items: center;
       z-index: 50;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.03);
     }
 
-    .title { font-size: 16px; font-weight: 700; color: var(--brand); }
-    .btn-group { display: flex; gap: 6px; }
-    .btn {
-      font-size: 13px;
-      padding: 6px 12px;
-      border-radius: 6px;
+    .brand-title {
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--brand);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .btn-group { display: flex; gap: 8px; }
+    .icon-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 8px;
       border: 1px solid var(--border);
       background: var(--surface);
       color: var(--ink);
       cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 15px;
+      transition: all 0.15s ease;
     }
+    .icon-btn:hover { background: var(--surface-subtle); }
 
-    .content-box {
-      max-width: 720px;
+    /* Main Container */
+    .container {
+      max-width: 680px;
+      width: 100%;
       margin: 0 auto;
-      padding: 18px 16px;
+      padding: 24px 16px 60px;
+      flex: 1;
     }
 
-    .url-input-card {
+    /* Hero */
+    .hero {
+      text-align: center;
+      margin-bottom: 24px;
+    }
+    .book-icon {
+      font-size: 44px;
+      margin-bottom: 8px;
+      display: inline-block;
+    }
+    .hero h1 {
+      font-size: 20px;
+      font-weight: 700;
+      margin-bottom: 6px;
+      color: var(--ink);
+    }
+    .hero p {
+      font-size: 13px;
+      color: var(--muted);
+      max-width: 440px;
+      margin: 0 auto;
+      line-height: 1.5;
+    }
+
+    /* Card */
+    .card {
       background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 14px;
-      margin-bottom: 18px;
+      border-radius: 16px;
+      padding: 20px;
+      margin-bottom: 20px;
+      box-shadow: 0 4px 12px rgba(109, 93, 155, 0.04);
     }
 
-    .url-input-group {
+    .card-title {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--ink);
+      margin-bottom: 4px;
       display: flex;
-      gap: 8px;
-      margin-top: 8px;
+      align-items: center;
+      gap: 6px;
+    }
+    .card-desc {
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 14px;
     }
 
-    .url-input {
-      flex: 1;
-      padding: 10px 12px;
+    /* Input & Buttons */
+    .input-field {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 10px;
       border: 1px solid var(--border);
-      border-radius: 6px;
-      font-size: 14px;
-      outline: none;
       background: var(--bg);
       color: var(--ink);
-    }
-
-    .url-submit-btn {
-      background: var(--brand);
-      color: #fff;
-      font-weight: 600;
-      padding: 10px 16px;
-      border-radius: 6px;
-      border: none;
-      cursor: pointer;
-      white-space: nowrap;
-    }
-
-    .chapter-heading {
-      font-size: 22px;
-      font-weight: 700;
-      margin-bottom: 16px;
-      line-height: 1.4;
-      border-bottom: 2px solid var(--border);
-      padding-bottom: 10px;
-    }
-
-    .p-trans { margin-bottom: 16px; font-size: 18px; }
-    .p-orig {
       font-size: 14px;
+      outline: none;
+      transition: border-color 0.2s ease;
+    }
+    .input-field:focus { border-color: var(--brand); }
+
+    .action-btn {
+      width: 100%;
+      padding: 12px;
+      margin-top: 12px;
+      border-radius: 10px;
+      border: none;
+      background: var(--brand);
+      color: #FFFFFF;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: background 0.2s ease;
+    }
+    .action-btn:hover { background: var(--brand-hover); }
+    .action-btn:disabled { opacity: 0.6; cursor: not-allowed; }
+
+    /* Alert / Status */
+    .status-badge {
+      background: var(--brand-light);
+      color: var(--brand);
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-size: 13px;
+      margin-bottom: 16px;
+      display: none;
+      text-align: center;
+      font-weight: 500;
+    }
+
+    /* Reader View */
+    #readerSection {
+      display: none;
+    }
+    .chapter-header {
+      border-bottom: 2px solid var(--border);
+      padding-bottom: 12px;
+      margin-bottom: 20px;
+    }
+    .chapter-title {
+      font-size: 20px;
+      font-weight: 700;
+      line-height: 1.4;
+      color: var(--brand);
+    }
+
+    .p-trans {
+      font-size: 17px;
+      margin-bottom: 14px;
+      line-height: 1.85;
+      text-align: justify;
+    }
+    .p-orig {
+      font-size: 13px;
       color: var(--muted);
-      margin-top: -10px;
+      margin-top: -8px;
       margin-bottom: 16px;
       padding-left: 10px;
       border-left: 2px solid var(--border);
+      user-select: all;
     }
 
-    .status-alert {
-      padding: 10px 14px;
-      background: #fef3c7;
-      color: #92400e;
-      border-radius: 8px;
-      margin-bottom: 16px;
-      font-size: 14px;
+    /* Modal / Settings Drawer */
+    .modal-overlay {
+      position: fixed;
+      top: 0; left: 0; right: 0; bottom: 0;
+      background: rgba(0,0,0,0.4);
       display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 100;
+      padding: 16px;
     }
-
-    .config-card {
+    .modal-box {
       background: var(--surface);
+      border-radius: 16px;
+      max-width: 440px;
+      width: 100%;
+      padding: 20px;
       border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 14px;
-      margin-bottom: 18px;
+    }
+    .modal-title {
+      font-size: 16px;
+      font-weight: 700;
+      margin-bottom: 12px;
+      color: var(--ink);
+    }
+    .field-label {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--muted);
+      display: block;
+      margin-top: 10px;
+      margin-bottom: 4px;
     }
 
-    .config-card input {
-      width: 100%;
-      padding: 8px 10px;
-      margin-top: 6px;
-      margin-bottom: 10px;
-      border: 1px solid var(--border);
-      border-radius: 6px;
-      font-size: 13px;
-      background: var(--bg);
-      color: var(--ink);
+    footer {
+      text-align: center;
+      font-size: 11px;
+      color: var(--muted);
+      padding: 20px 0;
     }
   </style>
 </head>
 <body data-theme="light">
+
   <div class="top-bar">
-    <span class="title">Novel Reader (มือถือ)</span>
+    <div class="brand-title">✦ Novel Reader</div>
     <div class="btn-group">
-      <button class="btn" id="themeBtn">🌓 ธีม</button>
-      <button class="btn" id="toggleConfigBtn">⚙️ ตั้งค่าคีย์</button>
+      <button class="icon-btn" id="themeBtn" title="สลับธีม">🌓</button>
+      <button class="icon-btn" id="settingsBtn" title="ตั้งค่า API">⚙️</button>
     </div>
   </div>
 
-  <div class="content-box">
-    <!-- กล่องตั้งค่า API Key -->
-    <div id="configCard" class="config-card" style="display: none;">
-      <label style="font-size: 13px; font-weight: 600;">Groq API Key (ฟรี):</label>
-      <input type="password" id="groqKeyInput" placeholder="gsk_...">
-      <label style="font-size: 13px; font-weight: 600;">Gemini API Key (ฟรี):</label>
-      <input type="password" id="geminiKeyInput" placeholder="AIzaSy...">
-      <button class="btn" style="background: var(--brand); color: #fff; width: 100%;" id="saveKeyBtn">บันทึกคีย์ลงเครื่องมือถือ</button>
+  <div class="container">
+    <!-- Hero Header -->
+    <div class="hero">
+      <div class="book-icon">📖</div>
+      <h1>พร้อมสำหรับการอ่าน</h1>
+      <p>ใส่ลิงก์นิยายจีนด้านล่างเพื่อดึงเนื้อหาและแปลอัตโนมัติ หรือวางข้อความภาษาจีนเพื่อแปลทันที</p>
     </div>
 
-    <!-- กล่องใส่ URL นิยาย -->
-    <div class="url-input-card">
-      <label style="font-size: 13px; font-weight: 600; color: var(--brand);">📖 ใส่ลิงก์นิยายจีนที่ต้องการอ่าน:</label>
-      <div class="url-input-group">
-        <input type="url" id="targetUrlInput" class="url-input" placeholder="https://www.biquge... หรือเว็บนิยายอื่น ๆ">
-        <button id="fetchUrlBtn" class="url-submit-btn">ดึงและแปล</button>
+    <!-- กล่องแจ้งเตือนสถานะ -->
+    <div id="statusBadge" class="status-badge"></div>
+
+    <!-- ส่วนที่ 1: ดึงจาก URL (ฟีเจอร์หลัก) -->
+    <div class="card" id="urlCard">
+      <div class="card-title">✦ ดึงนิยายจาก URL</div>
+      <div class="card-desc">คัดลอกลิงก์ตอนนิยายจากเบราว์เซอร์มาวางที่นี่ (ระบบจะข้าม CORS และตัดโฆษณาให้อัตโนมัติ)</div>
+      <input type="url" id="novelUrlInput" class="input-field" placeholder="https://www.biquge... หรือเว็บนิยายจีน">
+      <button id="fetchAndTranslateBtn" class="action-btn">✨ ดึงและแปลนิยาย</button>
+    </div>
+
+    <!-- ส่วนที่ 2: แปลด้วยตนเอง (สำรอง) -->
+    <div class="card" id="manualCard">
+      <div class="card-title">✦ แปลนิยายด้วยตนเอง</div>
+      <div class="card-desc">วางข้อความภาษาจีนที่ต้องการแปลได้ที่นี่</div>
+      <textarea id="manualTextInput" class="input-field" style="height: 120px; resize: vertical;" placeholder="วางเนื้อหาภาษาจีนที่นี่..."></textarea>
+      <button id="manualTranslateBtn" class="action-btn">✨ เริ่มแปลนิยาย</button>
+    </div>
+
+    <!-- ส่วนที่ 3: พื้นที่แสดงเนื้อหาที่แปลเสร็จแล้ว -->
+    <div class="card" id="readerSection">
+      <div class="chapter-header">
+        <h2 id="displayTitle" class="chapter-title">ชื่อบทนิยาย</h2>
       </div>
-      <p style="font-size: 12px; color: var(--muted); margin-top: 6px;">
-        *หากเว็บใดติดระบบป้องกัน Cloudflare ขั้นสูง ให้ใช้ปุ่มลัด Bookmarklet หรือวางข้อความด้านล่าง
-      </p>
+      <div id="displayBody"></div>
+      <button id="resetBtn" class="action-btn" style="background: var(--surface-subtle); color: var(--ink); margin-top: 24px;">← กลับไปหน้าแรก</button>
     </div>
 
-    <div id="statusBox" class="status-alert"></div>
+    <footer>Novel Reader · AI Translation Experience</footer>
+  </div>
 
-    <h1 id="chapterTitle" class="chapter-heading">พร้อมรับเนื้อหานิยาย</h1>
-    <div id="chapterBody">
-      <p style="color: var(--muted); font-size: 15px;">
-        คุณสามารถใส่ URL ด้านบนแล้วกด <strong>"ดึงและแปล"</strong> หรือวางเนื้อหาภาษาจีนในช่องนี้เพื่อแปลทันที:
+  <!-- Modal ตั้งค่า API Key -->
+  <div class="modal-overlay" id="settingsModal">
+    <div class="modal-box">
+      <div class="modal-title">⚙️ ตั้งค่า API สำหรับแปลภาษา</div>
+      
+      <label class="field-label">Groq API Key (แนะนำ • ฟรีและแปลเร็วมาก):</label>
+      <input type="password" id="groqKeyInput" class="input-field" placeholder="gsk_...">
+      
+      <label class="field-label">Gemini API Key (สำรอง • ฟรี):</label>
+      <input type="password" id="geminiKeyInput" class="input-field" placeholder="AIzaSy...">
+      
+      <p style="font-size: 11px; color: var(--muted); margin-top: 8px;">
+        *คีย์จะถูกบันทึกไว้ในเครื่องมือถือของคุณเท่านั้น ไม่มีการส่งไปเก็บที่อื่น หากไม่ได้ใส่คีย์ ระบบจะใช้ Google Translate ให้โดยอัตโนมัติ
       </p>
-      <textarea id="manualInput" style="width: 100%; height: 120px; margin-top: 14px; padding: 10px; border-radius: 8px; border: 1px solid var(--border); background: var(--bg); color: var(--ink);" placeholder="วางเนื้อหาภาษาจีนที่นี่..."></textarea>
-      <button class="btn" style="background: var(--brand); color: #fff; width: 100%; margin-top: 10px; padding: 10px;" id="manualTranslateBtn">แปลทันที</button>
+
+      <button id="saveSettingsBtn" class="action-btn" style="margin-top: 16px;">บันทึกการตั้งค่า</button>
+      <button id="closeSettingsBtn" class="action-btn" style="background: transparent; color: var(--muted); margin-top: 6px;">ปิดหน้าต่าง</button>
     </div>
   </div>
 
   <script>
-    const groqKeyInput = document.getElementById('groqKeyInput');
-    const geminiKeyInput = document.getElementById('geminiKeyInput');
-    const statusBox = document.getElementById('statusBox');
+    // การจัดการ State และ LocalStorage
+    const groqInput = document.getElementById('groqKeyInput');
+    const geminiInput = document.getElementById('geminiKeyInput');
+    const statusEl = document.getElementById('statusBadge');
 
-    groqKeyInput.value = localStorage.getItem('novel_groq_key') || '';
-    geminiKeyInput.value = localStorage.getItem('novel_gemini_key') || '';
+    groqInput.value = localStorage.getItem('nr_groq_key') || '';
+    geminiInput.value = localStorage.getItem('nr_gemini_key') || '';
 
-    document.getElementById('toggleConfigBtn').onclick = () => {
-      const card = document.getElementById('configCard');
-      card.style.display = card.style.display === 'none' ? 'block' : 'none';
-    };
-
-    document.getElementById('saveKeyBtn').onclick = () => {
-      localStorage.setItem('novel_groq_key', groqKeyInput.value.trim());
-      localStorage.setItem('novel_gemini_key', geminiKeyInput.value.trim());
-      alert('บันทึก API Key ในมือถือเรียบร้อยแล้ว!');
-      document.getElementById('configCard').style.display = 'none';
-    };
-
+    // สลับธีม
     document.getElementById('themeBtn').onclick = () => {
-      const isDark = document.body.getAttribute('data-theme') === 'dark';
-      document.body.setAttribute('data-theme', isDark ? 'light' : 'dark');
+      const current = document.body.getAttribute('data-theme');
+      document.body.setAttribute('data-theme', current === 'dark' ? 'light' : 'dark');
     };
 
-    function showStatus(msg) {
-      statusBox.style.display = 'block';
-      statusBox.textContent = msg;
+    // เปิด/ปิด Modal ตั้งค่า
+    const modal = document.getElementById('settingsModal');
+    document.getElementById('settingsBtn').onclick = () => modal.style.display = 'flex';
+    document.getElementById('closeSettingsBtn').onclick = () => modal.style.display = 'none';
+    document.getElementById('saveSettingsBtn').onclick = () => {
+      localStorage.setItem('nr_groq_key', groqInput.value.trim());
+      localStorage.setItem('nr_gemini_key', geminiInput.value.trim());
+      modal.style.display = 'none';
+      setStatus('บันทึก API Key เรียบร้อยแล้ว ✨');
+      setTimeout(() => statusEl.style.display = 'none', 2500);
+    };
+
+    function setStatus(msg) {
+      statusEl.style.display = 'block';
+      statusEl.textContent = msg;
     }
 
-    // 1. ดึงเนื้อหาจาก URL ผ่าน CORS Reader Proxy
+    // 1. ระบบดึงเนื้อหาจาก URL ผ่าน CORS Proxy
     async function fetchFromUrl(url) {
-      showStatus('กำลังเชื่อมต่อดึงเนื้อหาจาก URL...');
+      setStatus('⏳ กำลังเชื่อมต่อไปยังหน้าเว็บนิยาย...');
       try {
-        // ใช้ Jina Reader Proxy ช่วยแก้ปัญหา CORS และสกัดเฉพาะเนื้อหานิยายออกมา
         const proxyUrl = `https://r.jina.ai/${url}`;
         const res = await fetch(proxyUrl, {
           headers: {
@@ -237,23 +374,22 @@
         });
 
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
-        const text = await res.text();
+        const markdown = await res.text();
 
-        // คัดกรองบรรทัดขยะและโฆษณา
-        const lines = text.split(/\r?\n/)
+        const lines = markdown.split(/\r?\n/)
           .map(l => l.trim())
           .filter(l => l.length > 0 && !/Title:|URL Source:|Markdown Content:|请记住|最新网址|笔趣阁|biquge/i.test(l));
 
-        const titleMatch = text.match(/Title:\s*(.+)/i);
+        const titleMatch = markdown.match(/Title:\s*(.+)/i);
         const title = titleMatch ? titleMatch[1].trim() : 'เนื้อหานิยาย';
 
         return { title, paragraphs: lines };
       } catch (err) {
-        throw new Error('ไม่สามารถดึงจาก URL นี้ได้โดยตรง (อาจติด Cloudflare) แนะนำให้ใช้ปุ่มลัด Bookmarklet หรือก๊อปปี้ข้อความมาวางแทน');
+        throw new Error('ไม่สามารถดึงจาก URL นี้ได้โดยตรง แนะนำให้เปิดเว็บต้นทางแล้วคัดลอกข้อความมาวางที่กล่องแปลด้วยตนเอง');
       }
     }
 
-    // 2. ระบบแปลภาษาด้วย AI
+    // 2. ฟังก์ชันแปลภาษา 3 ชั้น (Groq -> Gemini -> GTX)
     async function translateGroq(text, key) {
       const res = await fetch('https://api.groq.com/openai/v1/chat/completions', {
         method: 'POST',
@@ -262,12 +398,12 @@
           model: 'llama-3.3-70b-specdec',
           temperature: 0.3,
           messages: [
-            { role: 'system', content: 'You are a professional Chinese to Thai novel translator. Translate into fluent Thai literary style. Return only translation.' },
+            { role: 'system', content: 'You are a professional Chinese to Thai web novel translator. Translate naturally into Thai literary prose. Output translation only.' },
             { role: 'user', content: text }
           ]
         })
       });
-      if (!res.ok) throw new Error(`Groq HTTP ${res.status}`);
+      if (!res.ok) throw new Error(`Groq ${res.status}`);
       const data = await res.json();
       return data.choices[0].message.content;
     }
@@ -278,10 +414,10 @@
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          contents: [{ parts: [{ text: `Translate this Chinese webnovel text to fluent Thai literary style:\n\n${text}` }] }]
+          contents: [{ parts: [{ text: `Translate this Chinese novel text to natural Thai literary prose:\n\n${text}` }] }]
         })
       });
-      if (!res.ok) throw new Error(`Gemini HTTP ${res.status}`);
+      if (!res.ok) throw new Error(`Gemini ${res.status}`);
       const data = await res.json();
       return data.candidates[0].content.parts[0].text;
     }
@@ -290,44 +426,51 @@
       const url = `https://translate.googleapis.com/translate_a/single?client=gtx&sl=auto&tl=th&dt=t&q=${encodeURIComponent(text)}`;
       const res = await fetch(url);
       const data = await res.json();
-      return data[0].map(item => item[0]).join('');
+      return data[0].map(p => p[0]).join('');
     }
 
-    async function translateBatch(paragraphs) {
-      const groqKey = localStorage.getItem('novel_groq_key');
-      const geminiKey = localStorage.getItem('novel_gemini_key');
+    async function translateAllParagraphs(paragraphs) {
+      const groqKey = localStorage.getItem('nr_groq_key');
+      const geminiKey = localStorage.getItem('nr_gemini_key');
       const results = [];
 
       for (let i = 0; i < paragraphs.length; i += 8) {
         const batch = paragraphs.slice(i, i + 8);
         const joined = batch.join('\n\n');
-        showStatus(`กำลังแปลย่อหน้าที่ ${i + 1} จากทั้งหมด ${paragraphs.length}...`);
+        setStatus(`กำลังแปลย่อหน้าที่ ${i + 1} จากทั้งหมด ${paragraphs.length}...`);
 
         let translated = '';
-        try {
-          if (groqKey) translated = await translateGroq(joined, groqKey);
-        } catch (e) {
-          try {
-            if (geminiKey) translated = await translateGemini(joined, geminiKey);
-          } catch (e2) {
-            translated = await translateGtx(joined);
-          }
+        if (groqKey) {
+          try { translated = await translateGroq(joined, groqKey); } catch (e) {}
         }
-        if (!translated) translated = await translateGtx(joined);
+        if (!translated && geminiKey) {
+          try { translated = await translateGemini(joined, geminiKey); } catch (e) {}
+        }
+        if (!translated) {
+          translated = await translateGtx(joined);
+        }
 
-        const transLines = translated.split(/\n+/).filter(Boolean);
+        const splitLines = translated.split(/\n+/).filter(Boolean);
         batch.forEach((orig, idx) => {
-          results.push({ orig, trans: transLines[idx] || orig });
+          results.push({ orig, trans: splitLines[idx] || orig });
         });
       }
 
-      statusBox.style.display = 'none';
+      statusEl.style.display = 'none';
       return results;
     }
 
-    function renderNovel(title, items) {
-      document.getElementById('chapterTitle').textContent = title;
-      const bodyEl = document.getElementById('chapterBody');
+    // 3. แสดงผลในหน้าอ่าน
+    function renderReader(title, items) {
+      document.getElementById('urlCard').style.display = 'none';
+      document.getElementById('manualCard').style.display = 'none';
+      document.querySelector('.hero').style.display = 'none';
+
+      const readerSection = document.getElementById('readerSection');
+      readerSection.style.display = 'block';
+
+      document.getElementById('displayTitle').textContent = title;
+      const bodyEl = document.getElementById('displayBody');
       bodyEl.innerHTML = '';
 
       items.forEach(it => {
@@ -341,48 +484,51 @@
         pO.textContent = it.orig;
         bodyEl.appendChild(pO);
       });
+
+      window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
-    // ดึงเมื่อกดปุ่ม URL
-    document.getElementById('fetchUrlBtn').onclick = async () => {
-      const url = document.getElementById('targetUrlInput').value.trim();
-      if (!url) {
-        alert('กรุณาใส่ URL ของนิยายที่ต้องการอ่าน');
-        return;
-      }
+    document.getElementById('resetBtn').onclick = () => {
+      document.getElementById('urlCard').style.display = 'block';
+      document.getElementById('manualCard').style.display = 'block';
+      document.querySelector('.hero').style.display = 'block';
+      document.getElementById('readerSection').style.display = 'none';
+    };
+
+    // ปุ่ม: ดึงจาก URL
+    document.getElementById('fetchAndTranslateBtn').onclick = async () => {
+      const url = document.getElementById('novelUrlInput').value.trim();
+      if (!url) return alert('กรุณาใส่ลิงก์นิยายจีนที่ต้องการอ่าน');
+
+      const btn = document.getElementById('fetchAndTranslateBtn');
+      btn.disabled = true;
       try {
         const chapter = await fetchFromUrl(url);
-        const results = await translateBatch(chapter.paragraphs);
-        renderNovel(chapter.title, results);
+        const translated = await translateAllParagraphs(chapter.paragraphs);
+        renderReader(chapter.title, translated);
       } catch (err) {
-        showStatus(err.message);
+        setStatus(err.message);
+      } finally {
+        btn.disabled = false;
       }
     };
 
-    // ดึงเมื่อรับค่าจาก Bookmarklet
-    window.addEventListener('DOMContentLoaded', async () => {
-      const params = new URLSearchParams(window.location.search);
-      const payloadData = params.get('data');
-
-      if (payloadData) {
-        try {
-          const raw = decodeURIComponent(escape(atob(payloadData)));
-          const parsed = JSON.parse(raw);
-          const results = await translateBatch(parsed.paragraphs);
-          renderNovel(parsed.title || 'เนื้อหานิยาย', results);
-        } catch (err) {
-          showStatus('เกิดข้อผิดพลาดในการโหลดเนื้อหา: ' + err.message);
-        }
-      }
-    });
-
-    // ดึงเมื่อก๊อปปี้ข้อความมาวาง
+    // ปุ่ม: แปลด้วยตนเอง
     document.getElementById('manualTranslateBtn').onclick = async () => {
-      const text = document.getElementById('manualInput').value.trim();
-      if (!text) return;
-      const lines = text.split(/\n+/).filter(Boolean);
-      const results = await translateBatch(lines);
-      renderNovel('เนื้อหาที่แปล', results);
+      const text = document.getElementById('manualTextInput').value.trim();
+      if (!text) return alert('กรุณาวางเนื้อหาภาษาจีนที่ต้องการแปล');
+
+      const btn = document.getElementById('manualTranslateBtn');
+      btn.disabled = true;
+      try {
+        const lines = text.split(/\n+/).map(l => l.trim()).filter(Boolean);
+        const translated = await translateAllParagraphs(lines);
+        renderReader('เนื้อหาที่แปล', translated);
+      } catch (err) {
+        setStatus(err.message);
+      } finally {
+        btn.disabled = false;
+      }
     };
   </script>
 </body>
