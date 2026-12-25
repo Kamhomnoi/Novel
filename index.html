@@ -1,0 +1,1381 @@
+
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#f7f4ee">
+<title>Novel Reader | AI Translator</title>
+
+<style>
+:root {
+  --bg: #f7f4ee;
+  --surface: #ffffff;
+  --ink: #292722;
+  --muted: #89857d;
+  --border: #e9e5dd;
+  --brand: #7564a8;
+  --brand-soft: #f0edf7;
+  --reader-size: 19px;
+  --reader-line: 2;
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+body[data-theme="dark"] {
+  --bg: #151518;
+  --surface: #202024;
+  --ink: #e7e5e1;
+  --muted: #a09da5;
+  --border: #34343a;
+  --brand: #b3a0e5;
+  --brand-soft: #343044;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  -webkit-tap-highlight-color: transparent;
+}
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont,
+    "Sarabun", "Noto Sans Thai", sans-serif;
+  background: var(--bg);
+  color: var(--ink);
+  line-height: 1.8;
+  transition: background .2s, color .2s;
+  padding-bottom: 40px;
+}
+
+button {
+  font-family: inherit;
+  cursor: pointer;
+  color: inherit;
+}
+
+.top-bar {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  height: 62px;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 17px;
+}
+
+.brand {
+  font-size: 17px;
+  font-weight: 800;
+  color: var(--brand);
+  letter-spacing: -.4px;
+}
+
+.btn-group {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.icon-btn {
+  width: 39px;
+  height: 39px;
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  background: var(--bg);
+  font-size: 17px;
+  display: grid;
+  place-items: center;
+}
+
+.content-box {
+  max-width: 760px;
+  margin: 0 auto;
+  padding: 25px 19px 60px;
+}
+
+.config-card {
+  display: none;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 19px;
+  margin-bottom: 25px;
+  box-shadow: 0 5px 20px rgba(0,0,0,.025);
+}
+
+.config-card.show {
+  display: block;
+}
+
+.config-title {
+  font-size: 16px;
+  font-weight: 800;
+  margin-bottom: 12px;
+}
+
+.config-card label {
+  display: block;
+  font-size: 13px;
+  font-weight: 700;
+  margin-top: 12px;
+}
+
+.config-card input {
+  width: 100%;
+  padding: 12px;
+  margin-top: 6px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--bg);
+  color: var(--ink);
+  font-size: 14px;
+  outline: none;
+}
+
+.chapter-info {
+  margin-bottom: 23px;
+}
+
+.chapter-label {
+  font-size: 11px;
+  letter-spacing: 2px;
+  font-weight: 800;
+  color: var(--brand);
+  margin-bottom: 7px;
+}
+
+.chapter-heading {
+  font-size: 25px;
+  font-weight: 800;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.chapter-line {
+  width: 46px;
+  height: 3px;
+  border-radius: 10px;
+  background: var(--brand);
+  margin-top: 16px;
+}
+
+.reader-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 10px;
+  margin-bottom: 24px;
+}
+
+.toolbar-group {
+  display: flex;
+  gap: 7px;
+  align-items: center;
+}
+
+.tool-btn {
+  border: 1px solid var(--border);
+  background: var(--bg);
+  border-radius: 9px;
+  padding: 8px 12px;
+  font-size: 13px;
+  white-space: nowrap;
+}
+
+.tool-btn.active {
+  color: var(--brand);
+  background: var(--brand-soft);
+  border-color: var(--brand);
+}
+
+.primary-btn {
+  width: 100%;
+  border: 0;
+  border-radius: 11px;
+  background: var(--brand);
+  color: #fff;
+  padding: 13px;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.primary-btn:disabled {
+  opacity: .5;
+  cursor: not-allowed;
+}
+
+.reader-content {
+  max-width: 720px;
+  margin: auto;
+}
+
+.paragraph {
+  margin-bottom: 26px;
+}
+
+.p-trans {
+  font-size: var(--reader-size);
+  line-height: var(--reader-line);
+  letter-spacing: .1px;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+.p-orig {
+  font-size: 14px;
+  line-height: 1.8;
+  color: var(--muted);
+  margin-top: 11px;
+  padding: 5px 0 5px 12px;
+  border-left: 2px solid var(--border);
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+.p-orig.hidden {
+  display: none;
+}
+
+.status-alert {
+  display: none;
+  background: var(--brand-soft);
+  color: var(--brand);
+  border-radius: 12px;
+  padding: 13px 15px;
+  font-size: 13px;
+  margin-bottom: 20px;
+}
+
+.progress-track {
+  height: 4px;
+  background: var(--border);
+  border-radius: 10px;
+  margin-top: 9px;
+  overflow: hidden;
+}
+
+.progress-fill {
+  height: 100%;
+  width: 0%;
+  background: var(--brand);
+  transition: width .25s;
+}
+
+.empty-state {
+  text-align: center;
+  padding: 55px 15px;
+  color: var(--muted);
+}
+
+.empty-icon {
+  font-size: 45px;
+  margin-bottom: 12px;
+}
+
+.empty-state h3 {
+  color: var(--ink);
+  font-size: 18px;
+  margin-bottom: 8px;
+}
+
+.empty-state p {
+  font-size: 14px;
+  line-height: 1.9;
+}
+
+.manual-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 18px;
+  margin-top: 38px;
+}
+
+.manual-title {
+  font-size: 16px;
+  font-weight: 800;
+}
+
+.manual-description {
+  font-size: 12px;
+  color: var(--muted);
+  margin-top: 3px;
+}
+
+#manualInput {
+  width: 100%;
+  height: 150px;
+  resize: vertical;
+  margin-top: 14px;
+  padding: 13px;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 11px;
+  color: var(--ink);
+  font-family: inherit;
+  font-size: 14px;
+  outline: none;
+}
+
+.footer-note {
+  text-align: center;
+  color: var(--muted);
+  font-size: 11px;
+  padding: 30px 0 0;
+}
+
+/* =========================
+   FULL SCREEN THAI READER
+========================= */
+
+#focusReader {
+  display: none;
+}
+
+body.focus-mode {
+  overflow: hidden;
+}
+
+body.focus-mode #focusReader {
+  display: flex;
+  flex-direction: column;
+  position: fixed;
+  inset: 0;
+  z-index: 999;
+  width: 100%;
+  height: 100vh;
+  height: 100dvh;
+  background: var(--bg);
+}
+
+body.focus-mode .top-bar,
+body.focus-mode .content-box {
+  display: none !important;
+}
+
+.focus-header {
+  min-height: 58px;
+  flex-shrink: 0;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0 17px;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+}
+
+.focus-brand {
+  font-size: 13px;
+  font-weight: 800;
+  color: var(--brand);
+  letter-spacing: 1px;
+}
+
+.focus-close {
+  border: 1px solid var(--border);
+  background: var(--bg);
+  border-radius: 10px;
+  padding: 8px 13px;
+  font-size: 13px;
+}
+
+.focus-scroll {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  padding: 28px 23px 45px;
+}
+
+.focus-title {
+  font-size: 24px;
+  line-height: 1.5;
+  font-weight: 800;
+  overflow-wrap: anywhere;
+}
+
+.focus-content {
+  max-width: 720px;
+  margin: auto;
+}
+
+.focus-content .paragraph {
+  margin-bottom: 30px;
+}
+
+.focus-content .p-trans {
+  font-size: var(--reader-size);
+  line-height: var(--reader-line);
+}
+
+/* ไม่แสดงต้นฉบับในโหมดเต็มจอ */
+
+#focusReader .p-orig {
+  display: none !important;
+}
+
+.focus-footer {
+  flex-shrink: 0;
+  min-height: 60px;
+  padding: 8px 18px calc(8px + var(--safe-bottom));
+  background: var(--surface);
+  border-top: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.focus-controls {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.focus-font-btn {
+  width: 38px;
+  height: 36px;
+  border-radius: 9px;
+  border: 1px solid var(--border);
+  background: var(--bg);
+  font-weight: 700;
+  font-size: 14px;
+}
+
+.font-label {
+  font-size: 11px;
+  color: var(--muted);
+}
+
+.focus-top-btn {
+  font-size: 12px;
+  color: var(--brand);
+  background: var(--brand-soft);
+  border: 0;
+  border-radius: 9px;
+  padding: 9px 12px;
+}
+
+body.focus-mode #focusReader {
+  padding-top: env(safe-area-inset-top, 0px);
+}
+
+@media(max-width: 480px) {
+  .content-box {
+    padding: 21px 17px 50px;
+  }
+
+  .chapter-heading {
+    font-size: 23px;
+  }
+
+  .reader-toolbar {
+    gap: 7px;
+  }
+
+  .tool-btn {
+    padding: 8px 10px;
+  }
+
+  .focus-scroll {
+    padding: 23px 21px 35px;
+  }
+
+  .focus-title {
+    font-size: 22px;
+  }
+}
+</style>
+</head>
+
+<body data-theme="light">
+
+<!-- MAIN HEADER -->
+
+<header class="top-bar">
+  <div class="brand">✦ Novel Reader</div>
+
+  <div class="btn-group">
+    <button class="icon-btn" id="themeBtn" aria-label="เปลี่ยนธีม">☾</button>
+    <button class="icon-btn" id="toggleConfigBtn" aria-label="ตั้งค่า">⚙</button>
+  </div>
+</header>
+
+<!-- MAIN CONTENT -->
+
+<main class="content-box">
+
+  <!-- CONFIG -->
+
+  <section class="config-card" id="configCard">
+
+    <div class="config-title">⚙ ตั้งค่าระบบ AI Translator</div>
+
+    <label>Groq API Key</label>
+    <input type="password" id="groqKeyInput"
+      placeholder="gsk_...">
+
+    <label>Gemini API Key</label>
+    <input type="password" id="geminiKeyInput"
+      placeholder="AIzaSy...">
+
+    <button class="primary-btn" id="saveKeyBtn" style="margin-top:16px">
+      บันทึกการตั้งค่า
+    </button>
+
+    <p style="font-size:11px;color:var(--muted);margin-top:10px">
+      API Key จะถูกจัดเก็บใน LocalStorage ของเบราว์เซอร์นี้
+    </p>
+
+  </section>
+
+  <!-- STATUS -->
+
+  <div class="status-alert" id="statusBox">
+    <span id="statusText"></span>
+
+    <div class="progress-track">
+      <div class="progress-fill" id="progressFill"></div>
+    </div>
+  </div>
+
+  <!-- CHAPTER -->
+
+  <section class="chapter-info">
+
+    <div class="chapter-label">NOW READING</div>
+
+    <h1 class="chapter-heading" id="chapterTitle">
+      รอรับเนื้อหานิยาย...
+    </h1>
+
+    <div class="chapter-line"></div>
+
+  </section>
+
+  <!-- READER TOOLBAR -->
+
+  <div class="reader-toolbar">
+
+    <div class="toolbar-group">
+      <button class="tool-btn" id="fontMinus">A−</button>
+      <button class="tool-btn" id="fontPlus">A+</button>
+    </div>
+
+    <div class="toolbar-group">
+      <button class="tool-btn active" id="originalBtn">
+        แสดงต้นฉบับ
+      </button>
+
+      <button class="tool-btn" id="fullscreenBtn">
+        ⛶ เต็มจอ
+      </button>
+    </div>
+
+  </div>
+
+  <!-- NOVEL BODY -->
+
+  <section class="reader-content" id="chapterBody">
+
+    <div class="empty-state">
+      <div class="empty-icon">📖</div>
+
+      <h3>พร้อมสำหรับการอ่าน</h3>
+
+      <p>
+        เปิดหน้าเว็บนิยายในมือถือ แล้วแตะบุ๊กมาร์ก
+        <strong>📖 อ่านไร้โฆษณา</strong>
+        <br>
+        หรือวางข้อความภาษาจีนด้านล่างเพื่อแปล
+      </p>
+    </div>
+
+  </section>
+
+  <!-- MANUAL TRANSLATION -->
+
+  <section class="manual-card" id="manualCard">
+
+    <div class="manual-title">✦ แปลนิยายด้วยตนเอง</div>
+
+    <p class="manual-description">
+      วางข้อความภาษาจีนที่ต้องการแปลได้ที่นี่
+    </p>
+
+    <textarea id="manualInput"
+      placeholder="วางเนื้อหานิยายภาษาจีนที่นี่..."></textarea>
+
+    <button class="primary-btn" id="manualTranslateBtn">
+      ✨ เริ่มแปลนิยาย
+    </button>
+
+  </section>
+
+  <div class="footer-note">
+    Novel Reader · AI Translation Experience
+  </div>
+
+</main>
+
+<!-- =========================
+     FULL SCREEN READER
+========================= -->
+
+<section id="focusReader">
+
+  <header class="focus-header">
+
+    <button class="focus-close" id="exitFocus">
+      ✕ ออก
+    </button>
+
+    <div class="focus-brand">
+      ✦ READING MODE
+    </div>
+
+    <button class="focus-top-btn" id="scrollTopBtn">
+      ↑ บนสุด
+    </button>
+
+  </header>
+
+  <div class="focus-scroll" id="focusScroll">
+
+    <div class="chapter-info">
+
+      <div class="chapter-label">NOW READING</div>
+
+      <h1 class="focus-title" id="focusTitle"></h1>
+
+      <div class="chapter-line"></div>
+
+    </div>
+
+    <!-- แสดงเฉพาะภาษาไทย -->
+
+    <div class="focus-content" id="focusContent"></div>
+
+  </div>
+
+  <footer class="focus-footer">
+
+    <div class="focus-controls">
+
+      <button class="focus-font-btn" id="focusFontMinus">
+        A−
+      </button>
+
+      <button class="focus-font-btn" id="focusFontPlus">
+        A+
+      </button>
+
+      <span class="font-label" id="fontLabel">19 px</span>
+
+    </div>
+
+    <button class="focus-top-btn" id="focusExitBottom">
+      ✕ ออกจากการอ่าน
+    </button>
+
+  </footer>
+
+</section>
+
+<script>
+
+// =====================================
+// ELEMENTS & STATE
+// =====================================
+
+const $ = id => document.getElementById(id);
+
+const groqKeyInput = $('groqKeyInput');
+const geminiKeyInput = $('geminiKeyInput');
+
+let fontSize = Number(localStorage.getItem('novel_font_size')) || 19;
+let showOriginal = true;
+let novelItems = [];
+let novelTitle = 'เนื้อหานิยาย';
+let busy = false;
+
+// =====================================
+// LOAD SETTINGS
+// =====================================
+
+groqKeyInput.value =
+  localStorage.getItem('novel_groq_key') || '';
+
+geminiKeyInput.value =
+  localStorage.getItem('novel_gemini_key') || '';
+
+const savedTheme = localStorage.getItem('novel_theme') || 'light';
+
+document.body.setAttribute('data-theme', savedTheme);
+
+$('themeBtn').textContent =
+  savedTheme === 'dark' ? '☀' : '☾';
+
+function setFontSize(size) {
+  fontSize = Math.min(32, Math.max(14, size));
+
+  document.documentElement.style.setProperty(
+    '--reader-size',
+    fontSize + 'px'
+  );
+
+  $('fontLabel').textContent = fontSize + ' px';
+
+  localStorage.setItem('novel_font_size', fontSize);
+}
+
+setFontSize(fontSize);
+
+// =====================================
+// THEME
+// =====================================
+
+$('themeBtn').onclick = () => {
+
+  const current =
+    document.body.getAttribute('data-theme');
+
+  const next = current === 'dark' ? 'light' : 'dark';
+
+  document.body.setAttribute('data-theme', next);
+
+  $('themeBtn').textContent =
+    next === 'dark' ? '☀' : '☾';
+
+  localStorage.setItem('novel_theme', next);
+};
+
+// =====================================
+// CONFIG
+// =====================================
+
+$('toggleConfigBtn').onclick = () => {
+  $('configCard').classList.toggle('show');
+};
+
+$('saveKeyBtn').onclick = () => {
+
+  localStorage.setItem(
+    'novel_groq_key',
+    groqKeyInput.value.trim()
+  );
+
+  localStorage.setItem(
+    'novel_gemini_key',
+    geminiKeyInput.value.trim()
+  );
+
+  $('configCard').classList.remove('show');
+
+  alert('บันทึก API Key เรียบร้อยแล้ว');
+};
+
+// =====================================
+// STATUS
+// =====================================
+
+function showStatus(message, percent = 0) {
+
+  $('statusBox').style.display = 'block';
+
+  $('statusText').textContent = message;
+
+  $('progressFill').style.width =
+    Math.min(100, percent) + '%';
+}
+
+function hideStatus() {
+  $('statusBox').style.display = 'none';
+}
+
+// =====================================
+// FONT SIZE
+// =====================================
+
+$('fontPlus').onclick = () => setFontSize(fontSize + 1);
+$('fontMinus').onclick = () => setFontSize(fontSize - 1);
+
+$('focusFontPlus').onclick = () => setFontSize(fontSize + 1);
+$('focusFontMinus').onclick = () => setFontSize(fontSize - 1);
+
+// =====================================
+// ORIGINAL LANGUAGE TOGGLE
+// =====================================
+
+function updateOriginalVisibility() {
+
+  document.querySelectorAll('.p-orig').forEach(el => {
+    el.classList.toggle('hidden', !showOriginal);
+  });
+
+  $('originalBtn').classList.toggle(
+    'active',
+    showOriginal
+  );
+
+  $('originalBtn').textContent =
+    showOriginal ? 'แสดงต้นฉบับ' : 'ซ่อนต้นฉบับ';
+}
+
+$('originalBtn').onclick = () => {
+  showOriginal = !showOriginal;
+  updateOriginalVisibility();
+};
+
+// =====================================
+// FULL SCREEN READING MODE
+// =====================================
+
+function enterFocus() {
+
+  if (!novelItems.length) {
+    alert('ยังไม่มีเนื้อหานิยาย กรุณาแปลนิยายก่อน');
+    return;
+  }
+
+  $('focusTitle').textContent = novelTitle;
+
+  renderItems($('focusContent'), true);
+
+  $('focusScroll').scrollTop = 0;
+
+  document.body.classList.add('focus-mode');
+
+  // ไม่บังคับ browser fullscreen API
+  // จึงใช้งานได้แม้เปิดผ่านเว็บเบราว์เซอร์มือถือ
+}
+
+function exitFocus() {
+  document.body.classList.remove('focus-mode');
+}
+
+$('fullscreenBtn').onclick = enterFocus;
+$('exitFocus').onclick = exitFocus;
+$('focusExitBottom').onclick = exitFocus;
+
+$('scrollTopBtn').onclick = () => {
+  $('focusScroll').scrollTo({
+    top: 0,
+    behavior: 'smooth'
+  });
+};
+
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') {
+    exitFocus();
+  }
+});
+
+// =====================================
+// RENDER NOVEL
+// =====================================
+
+function renderItems(container, thaiOnly = false) {
+
+  container.innerHTML = '';
+
+  novelItems.forEach(item => {
+
+    const wrapper = document.createElement('article');
+    wrapper.className = 'paragraph';
+
+    // Thai translation
+
+    const pT = document.createElement('p');
+
+    pT.className = 'p-trans';
+    pT.textContent = item.trans;
+
+    wrapper.appendChild(pT);
+
+    // Chinese original (normal mode only)
+
+    if (!thaiOnly) {
+
+      const pO = document.createElement('p');
+
+      pO.className = 'p-orig';
+      pO.textContent = item.orig;
+
+      if (!showOriginal) {
+        pO.classList.add('hidden');
+      }
+
+      wrapper.appendChild(pO);
+    }
+
+    container.appendChild(wrapper);
+
+  });
+
+}
+
+function renderNovel(title, items) {
+
+  novelTitle = title;
+  novelItems = items;
+
+  $('chapterTitle').textContent = title;
+
+  renderItems($('chapterBody'), false);
+
+  // หากเปิดเต็มจออยู่ ให้ปรับเนื้อหาตามข้อมูลใหม่
+
+  if (document.body.classList.contains('focus-mode')) {
+
+    $('focusTitle').textContent = title;
+
+    renderItems($('focusContent'), true);
+  }
+
+  $('manualCard').style.display = 'none';
+
+  window.scrollTo({
+    top: 0,
+    behavior: 'smooth'
+  });
+
+}
+
+// =====================================
+// GROQ TRANSLATION
+// =====================================
+
+async function translateGroq(text, key) {
+
+  const res = await fetch(
+    'https://api.groq.com/openai/v1/chat/completions',
+    {
+      method: 'POST',
+
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': `Bearer ${key}`
+      },
+
+      body: JSON.stringify({
+
+        model: 'llama-3.3-70b-specdec',
+
+        temperature: 0.3,
+
+        messages: [
+
+          {
+            role: 'system',
+
+            content:
+              'You are a professional Chinese to Thai webnovel translator. ' +
+              'Translate into fluent, natural Thai literary prose. ' +
+              'Preserve all paragraph markers exactly. ' +
+              'Do not merge or remove paragraph markers. ' +
+              'Return only the translation.'
+          },
+
+          {
+            role: 'user',
+            content: text
+          }
+
+        ]
+
+      })
+    }
+  );
+
+  if (!res.ok) {
+    throw new Error(`Groq HTTP ${res.status}`);
+  }
+
+  const data = await res.json();
+
+  const result = data.choices?.[0]?.message?.content;
+
+  if (!result) {
+    throw new Error('Groq returned empty response');
+  }
+
+  return result;
+}
+
+// =====================================
+// GEMINI TRANSLATION
+// =====================================
+
+async function translateGemini(text, key) {
+
+  const url =
+    'https://generativelanguage.googleapis.com/v1beta/models/' +
+    'gemini-2.5-flash:generateContent?key=' +
+    encodeURIComponent(key);
+
+  const res = await fetch(url, {
+
+    method: 'POST',
+
+    headers: {
+      'Content-Type': 'application/json'
+    },
+
+    body: JSON.stringify({
+
+      contents: [{
+        parts: [{
+          text:
+            'You are a professional Chinese to Thai webnovel translator. ' +
+            'Translate into fluent, natural Thai literary prose. ' +
+            'Preserve all paragraph markers exactly. ' +
+            'Return only the translation.\n\n' + text
+        }]
+      }]
+
+    })
+
+  });
+
+  if (!res.ok) {
+    throw new Error(`Gemini HTTP ${res.status}`);
+  }
+
+  const data = await res.json();
+
+  const result = data.candidates?.[0]?.content?.parts
+    ?.map(part => part.text || '')
+    .join('');
+
+  if (!result) {
+    throw new Error('Gemini returned empty response');
+  }
+
+  return result;
+}
+
+// =====================================
+// GOOGLE TRANSLATE FALLBACK
+// =====================================
+
+async function translateGtx(text) {
+
+  const url =
+    'https://translate.googleapis.com/translate_a/single' +
+    '?client=gtx&sl=auto&tl=th&dt=t&q=' +
+    encodeURIComponent(text);
+
+  const res = await fetch(url);
+
+  if (!res.ok) {
+    throw new Error('Google Translate failed');
+  }
+
+  const data = await res.json();
+
+  return data[0]
+    .map(item => item[0])
+    .filter(Boolean)
+    .join('');
+}
+
+// =====================================
+// TRANSLATION PROVIDER
+// GROQ > GEMINI > GOOGLE
+// =====================================
+
+async function translateWithFallback(text) {
+
+  const groqKey =
+    localStorage.getItem('novel_groq_key');
+
+  const geminiKey =
+    localStorage.getItem('novel_gemini_key');
+
+  if (groqKey) {
+
+    try {
+      return await translateGroq(text, groqKey);
+    } catch (e) {
+      console.warn('Groq failed:', e.message);
+    }
+
+  }
+
+  if (geminiKey) {
+
+    try {
+      return await translateGemini(text, geminiKey);
+    } catch (e) {
+      console.warn('Gemini failed:', e.message);
+    }
+
+  }
+
+  return await translateGtx(text);
+}
+
+// =====================================
+// PARAGRAPH MARKER SYSTEM
+// =====================================
+
+function makeMarkedText(paragraphs) {
+
+  return paragraphs.map((p, i) => {
+
+    return `[PARAGRAPH_${i + 1}]\n${p}`;
+
+  }).join('\n\n');
+
+}
+
+function parseMarkedTranslation(text, count) {
+
+  const regex =
+    /\[PARAGRAPH_(\d+)\]\s*([\s\S]*?)(?=\[PARAGRAPH_\d+\]|$)/g;
+
+  const result = {};
+
+  let match;
+
+  while ((match = regex.exec(text)) !== null) {
+
+    const index = Number(match[1]) - 1;
+
+    const content = match[2].trim();
+
+    if (index >= 0 && index < count && content) {
+      result[index] = content;
+    }
+
+  }
+
+  return result;
+}
+
+// =====================================
+// BATCH TRANSLATION
+// =====================================
+
+async function translateBatch(paragraphs) {
+
+  const results = [];
+
+  const batchSize = 5;
+
+  const total = paragraphs.length;
+
+  for (let i = 0; i < total; i += batchSize) {
+
+    const batch = paragraphs.slice(i, i + batchSize);
+
+    const markedText = makeMarkedText(batch);
+
+    const completed = Math.min(i + batch.length, total);
+
+    showStatus(
+      `กำลังแปล ${completed} / ${total} ย่อหน้า`,
+      (completed / total) * 100
+    );
+
+    let translated = '';
+
+    try {
+
+      translated = await translateWithFallback(markedText);
+
+    } catch (e) {
+
+      console.warn('Batch translation failed:', e.message);
+
+    }
+
+    let parsed = translated
+      ? parseMarkedTranslation(translated, batch.length)
+      : {};
+
+    // ถ้า AI ไม่รักษา marker ให้แปลทีละย่อหน้า
+    // เพื่อป้องกันการจับคู่ต้นฉบับผิด
+
+    for (let j = 0; j < batch.length; j++) {
+
+      let trans = parsed[j] || '';
+
+      if (!trans) {
+
+        showStatus(
+          `กำลังตรวจสอบและแปลซ้ำย่อหน้าที่ ${i + j + 1}...`,
+          ((i + j) / total) * 100
+        );
+
+        try {
+
+          trans = await translateWithFallback(batch[j]);
+
+        } catch (e) {
+
+          console.error('Paragraph translation failed:', e);
+
+          trans = '[แปลไม่สำเร็จ กรุณาลองใหม่]';
+
+        }
+
+      }
+
+      results.push({
+
+        orig: batch[j],
+
+        trans: trans
+
+      });
+
+    }
+
+  }
+
+  hideStatus();
+
+  return results;
+}
+
+// =====================================
+// START TRANSLATION
+// =====================================
+
+async function startTranslation(paragraphs, title) {
+
+  if (busy) return;
+
+  paragraphs = paragraphs
+    .map(p => String(p).trim())
+    .filter(Boolean);
+
+  if (!paragraphs.length) return;
+
+  busy = true;
+
+  $('manualTranslateBtn').disabled = true;
+
+  try {
+
+    const results = await translateBatch(paragraphs);
+
+    renderNovel(title, results);
+
+  } catch (e) {
+
+    showStatus('เกิดข้อผิดพลาด: ' + e.message);
+
+  } finally {
+
+    busy = false;
+
+    $('manualTranslateBtn').disabled = false;
+
+  }
+
+}
+
+// =====================================
+// MANUAL TRANSLATION
+// =====================================
+
+$('manualTranslateBtn').onclick = async () => {
+
+  const text = $('manualInput').value.trim();
+
+  if (!text) {
+    alert('กรุณาวางเนื้อหานิยายก่อน');
+    return;
+  }
+
+  const lines = text
+    .split(/\n+/)
+    .map(line => line.trim())
+    .filter(Boolean);
+
+  await startTranslation(lines, 'เนื้อหาที่แปล');
+
+};
+
+// =====================================
+// BOOKMARKLET DATA
+// UTF-8 BASE64 SUPPORT
+// =====================================
+
+function decodeBase64Utf8(base64) {
+
+  let normalized = base64
+    .replace(/-/g, '+')
+    .replace(/_/g, '/');
+
+  while (normalized.length % 4) {
+    normalized += '=';
+  }
+
+  const binary = atob(normalized);
+
+  const bytes = Uint8Array.from(
+    binary,
+    c => c.charCodeAt(0)
+  );
+
+  return new TextDecoder('utf-8').decode(bytes);
+}
+
+window.addEventListener('DOMContentLoaded', async () => {
+
+  const params = new URLSearchParams(location.search);
+
+  const payloadData = params.get('data');
+
+  if (!payloadData) return;
+
+  try {
+
+    const raw = decodeBase64Utf8(payloadData);
+
+    const parsed = JSON.parse(raw);
+
+    if (!Array.isArray(parsed.paragraphs)) {
+      throw new Error('รูปแบบข้อมูลนิยายไม่ถูกต้อง');
+    }
+
+    await startTranslation(
+      parsed.paragraphs,
+      parsed.title || 'เนื้อหานิยาย'
+    );
+
+    // ล้าง Query String หลังรับข้อมูลสำเร็จ
+    history.replaceState(
+      null,
+      '',
+      location.pathname
+    );
+
+  } catch (err) {
+
+    showStatus(
+      'เกิดข้อผิดพลาดในการโหลดเนื้อหา: ' + err.message
+    );
+
+  }
+
+});
+
+</script>
+
+</body>
+</html>
